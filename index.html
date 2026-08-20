@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, user-scalable=0"/>
+    <title>变量组态管理工具</title>
+    <style>
+      html, body { padding: 0; margin: 0; overflow: hidden; height: 100vh; font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", sans-serif; }
+      canvas { border: 0 none; background-color: white; height: 100%; width: 100%; outline: 0px solid transparent; caret-color: transparent; cursor: default; display: none; }
+      #qtspinner { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); }
+      .loader-box { text-align: center; color: #fff; }
+      .ring { width: 60px; height: 60px; margin: 0 auto 28px; border-radius: 50%; border: 4px solid rgba(255,255,255,.22); border-top-color: #fff; animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .app-title { font-size: 22px; font-weight: 600; letter-spacing: 3px; margin-bottom: 14px; }
+      .app-sub { font-size: 12px; color: rgba(255,255,255,.55); letter-spacing: 1px; margin-bottom: 26px; }
+      .status { font-size: 13px; color: rgba(255,255,255,.85); margin-bottom: 22px; min-height: 18px; }
+      .bar-track { width: 280px; height: 6px; margin: 0 auto; background: rgba(255,255,255,.2); border-radius: 3px; overflow: hidden; }
+      .bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #66d9ef, #a78bfa, #66d9ef); background-size: 200% 100%; border-radius: 3px; animation: flow 1.4s linear infinite; }
+      @keyframes flow { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+      .hidden { display: none !important; }
+      noscript { color: #ffd166; font-size: 13px; }
+    </style>
+  </head>
+  <body onload="init()">
+    <div id="qtspinner">
+      <div class="loader-box">
+        <div class="ring"></div>
+        <div class="app-title">变量组态管理工具</div>
+        <div class="app-sub">Variable Group Configuration</div>
+        <div class="status" id="qtstatus">正在启动…</div>
+        <div class="bar-track"><div class="bar-fill"></div></div>
+        <noscript>JavaScript 已禁用，请启用后使用本应用。</noscript>
+      </div>
+    </div>
+    <canvas id="qtcanvas" oncontextmenu="event.preventDefault()" contenteditable="true"></canvas>
+
+    <script type='text/javascript'>
+        var stateText = {
+            "Downloading": "正在下载程序…",
+            "Compiling": "正在编译…",
+            "Running": "正在启动…"
+        };
+        function translate(status) {
+            return stateText[status] || status;
+        }
+        function init() {
+          var spinner = document.querySelector('#qtspinner');
+          var canvas = document.querySelector('#qtcanvas');
+          var status = document.querySelector('#qtstatus');
+
+          var qtLoader = QtLoader({
+              canvasElements : [canvas],
+              showLoader: function(loaderStatus) {
+                  spinner.style.display = 'flex';
+                  canvas.style.display = 'none';
+                  status.innerHTML = translate(loaderStatus) + "…";
+              },
+              showError: function(errorText) {
+                  status.innerHTML = "加载失败：" + errorText;
+                  spinner.style.display = 'flex';
+                  canvas.style.display = 'none';
+              },
+              showExit: function() {
+                  status.innerHTML = "应用已退出";
+                  if (qtLoader.exitCode !== undefined)
+                      status.innerHTML += "，退出码 " + qtLoader.exitCode;
+                  spinner.style.display = 'flex';
+                  canvas.style.display = 'none';
+              },
+              showCanvas: function() {
+                  spinner.style.display = 'none';
+                  canvas.style.display = 'block';
+              },
+          });
+          qtLoader.loadEmscriptenModule("group");
+      }
+    </script>
+    <script type="text/javascript" src="qtloader.js"></script>
+  </body>
+</html>
